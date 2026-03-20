@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SWOT Analysis Web App</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f4f4;
+            color: #333;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .progress {
+            text-align: center;
+            font-size: 1.2em;
+            margin-bottom: 20px;
+            color: #007bff;
+        }
+        .step {
+            display: none;
+        }
+        .step.active {
+            display: block;
+        }
+        .input-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        .input-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 1em;
+            resize: vertical;
+        }
+        .swot-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        .swot-card {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+        .swot-card:hover {
+            transform: scale(1.05);
+        }
+        .strengths { border-left: 5px solid #28a745; }
+        .weaknesses { border-left: 5px solid #dc3545; }
+        .opportunities { border-left: 5px solid #28a745; }
+        .threats { border-left: 5px solid #dc3545; }
+        .swot-card h3 {
+            margin-top: 0;
+            color: #007bff;
+        }
+        .review-section {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .review-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .review-item {
+            padding: 10px;
+            border-radius: 5px;
+        }
+        .review-item.strengths { background-color: #d4edda; }
+        .review-item.weaknesses { background-color: #f8d7da; }
+        .review-item.opportunities { background-color: #d1ecf1; }
+        .review-item.threats { background-color: #fff3cd; }
+        .review-item h4 {
+            margin-top: 0;
+        }
+        #reportOutput {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            white-space: pre-wrap;
+            font-family: monospace;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 1em;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        @media (max-width: 768px) {
+            .swot-grid, .review-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="progress">Step 1 of 3</div>
+
+        <div id="step1" class="step active">
+            <h2>Define Your Problem</h2>
+            <div class="input-group">
+                <label for="problemInput">What problem or decision is your organization facing?</label>
+                <textarea id="problemInput" placeholder="Example: Should we adopt AI to improve customer service?" rows="5"></textarea>
+                <p>Be clear and specific to get the best action plan. Dribble through your thoughts!</p>
+            </div>
+            <button onclick="nextStep(1)">Next</button>
+        </div>
+
+        <div id="step2" class="step">
+            <h2>Build Your SWOT Analysis</h2>
+            <div class="swot-grid">
+                <div class="swot-card strengths">
+                    <h3>Strengths</h3>
+                    <p>Internal advantages</p>
+                    <textarea id="strengthsInput" placeholder="Strong team, good data, brand reputation" rows="4"></textarea>
+                </div>
+                <div class="swot-card weaknesses">
+                    <h3>Weaknesses</h3>
+                    <p>Internal challenges</p>
+                    <textarea id="weaknessesInput" placeholder="Limited budget, lack of skills" rows="4"></textarea>
+                </div>
+                <div class="swot-card opportunities">
+                    <h3>Opportunities</h3>
+                    <p>External opportunities</p>
+                    <textarea id="opportunitiesInput" placeholder="New technology, market trends" rows="4"></textarea>
+                </div>
+                <div class="swot-card threats">
+                    <h3>Threats</h3>
+                    <p>External risks</p>
+                    <textarea id="threatsInput" placeholder="Competition, regulations" rows="4"></textarea>
+                </div>
+            </div>
+            <button onclick="nextStep(2)">Review</button>
+        </div>
+
+        <div id="step3" class="step">
+            <h2>Your Strategic Action Plan</h2>
+            <div class="review-section">
+                <h3 id="reviewProblem"></h3>
+                <div class="review-grid">
+                    <div class="review-item strengths">
+                        <h4>Strengths</h4>
+                        <div id="reviewStrengths"></div>
+                    </div>
+                    <div class="review-item weaknesses">
+                        <h4>Weaknesses</h4>
+                        <div id="reviewWeaknesses"></div>
+                    </div>
+                    <div class="review-item opportunities">
+                        <h4>Opportunities</h4>
+                        <div id="reviewOpportunities"></div>
+                    </div>
+                    <div class="review-item threats">
+                        <h4>Threats</h4>
+                        <div id="reviewThreats"></div>
+                    </div>
+                </div>
+            </div>
+            <button onclick="generateReport()">Generate Action Plan</button>
+            <div id="reportOutput"></div>
+        </div>
+    </div>
+
+    <script>
+        let userData = {};
+
+        function nextStep(currentStep) {
+            if (currentStep === 1) {
+                const problem = document.getElementById('problemInput').value.trim();
+                if (!problem) {
+                    alert('Please describe your problem.');
+                    return;
+                }
+                userData.problem = problem;
+                document.getElementById('step1').classList.remove('active');
+                document.getElementById('step2').classList.add('active');
+                document.querySelector('.progress').textContent = 'Step 2 of 3';
+            } else if (currentStep === 2) {
+                userData.strengths = document.getElementById('strengthsInput').value;
+                userData.weaknesses = document.getElementById('weaknessesInput').value;
+                userData.opportunities = document.getElementById('opportunitiesInput').value;
+                userData.threats = document.getElementById('threatsInput').value;
+                document.getElementById('step2').classList.remove('active');
+                document.getElementById('step3').classList.add('active');
+                document.querySelector('.progress').textContent = 'Step 3 of 3';
+                populateReview();
+            }
+        }
+
+        function populateReview() {
+            document.getElementById('reviewProblem').textContent = `Problem: ${userData.problem}`;
+            document.getElementById('reviewStrengths').textContent = userData.strengths || 'None entered';
+            document.getElementById('reviewWeaknesses').textContent = userData.weaknesses || 'None entered';
+            document.getElementById('reviewOpportunities').textContent = userData.opportunities || 'None entered';
+            document.getElementById('reviewThreats').textContent = userData.threats || 'None entered';
+        }
+
+        async function generateReport() {
+            const problem = userData.problem;
+            const strengths = userData.strengths;
+            const weaknesses = userData.weaknesses;
+            const opportunities = userData.opportunities;
+            const threats = userData.threats;
+
+            const prompt = `You are a business strategy advisor.
+Generate 4 clear, actionable steps based on this SWOT analysis.
+Keep it concise and practical.
+
+Problem: ${problem}
+Strengths: ${strengths}
+Weaknesses: ${weaknesses}
+Opportunities: ${opportunities}
+Threats: ${threats}`;
+
+            try {
+                const response = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=YOUR_API_KEY', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        contents: [
+                            {
+                                parts: [
+                                    { text: prompt }
+                                ]
+                            }
+                        ]
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error('API request failed');
+                }
+
+                const data = await response.json();
+                const output = data.candidates[0].content.parts[0].text;
+                document.getElementById('reportOutput').textContent = output;
+            } catch (error) {
+                document.getElementById('reportOutput').textContent = 'Error generating report: ' + error.message;
+            }
+        }
+
+        // In production, the API key should be stored securely on a backend server.
+    </script>
+</body>
+</html>
